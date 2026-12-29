@@ -1,21 +1,27 @@
-# Wireshark Assignment
+# Network traffic analysis with Wireshark
 
-**Name:** _[Your Name Here]_
-**Batch:** _[Your Batch Here]_
+I used TShark, the command-line companion to Wireshark, to answer **20 questions** about a supplied packet capture. The capture covers 26,456 packets in 5 minutes and 48 seconds.
 
-## Overview
-This repository contains my solution to the Wireshark network traffic analysis assignment. The task involved analyzing a provided PCAP capture (`traffic.pcapng`) using Wireshark/tshark to answer 20 questions covering DHCP, ARP, DNS, TCP/UDP, SMB, HTTP, and MAC address/vendor identification.
+[Read the analysis and filters](ANSWERS.md) · [View the capture file](traffic.pcapng)
 
-## Contents
-- [`ANSWERS.md`](./ANSWERS.md) — All 20 question answers, with the exact Wireshark/tshark filter used to derive each one.
-- `traffic.pcapng` — The original capture file analyzed (add if permitted by your instructor; otherwise omit and reference the provided file).
+## Which client visited a site?
 
-## Tools Used
-- Wireshark / tshark (command-line packet analysis)
+Two hosts appeared in the DNS queries for the same domain. To work out which one opened a connection, I compared the DNS results with the source addresses in HTTP requests and TLS handshakes. Only one host appeared as the client in those connections. [Question 3](ANSWERS.md#e3-which-ip-address-accessed-baiducom) shows the evidence.
 
-## How to Reproduce
-Each answer in `ANSWERS.md` includes the exact `tshark` display filter command used, e.g.:
-```bash
+## Check the counts
+
+From the repository directory, run the following commands with TShark installed. Each matching packet produces one frame number.
+
+```sh
+tshark -r traffic.pcapng -Y "dhcp or bootp" -T fields -e frame.number | wc -l
 tshark -r traffic.pcapng -Y "arp" -T fields -e frame.number | wc -l
 ```
-Install Wireshark/tshark and run the same commands against the capture file to verify results.
+
+| Display filter | Packets | What I counted |
+| --- | ---: | --- |
+| `dhcp or bootp` | 5 | DHCP and BOOTP messages, excluding DHCPv6 |
+| `arp` | 680 | Address resolution traffic |
+
+In Wireshark, open `traffic.pcapng`, apply the same display filters, and compare the displayed packet count with the table.
+
+The [full analysis](ANSWERS.md) also covers SMB, TCP and UDP, frame timing, and MAC address identification.
